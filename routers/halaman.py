@@ -5,7 +5,7 @@ from datetime import timedelta, timezone
 
 import psycopg2
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 import ai
@@ -180,3 +180,26 @@ def predict_hapus(request: Request, rid: int):
 @router.get("/contact")
 def contact(request: Request):
     return tampil(request, "contact.html", halaman="contact")
+
+
+@router.get("/robots.txt", response_class=PlainTextResponse)
+def robots(request: Request):
+    situs = alamat_situs(request)
+    return f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {situs}/sitemap.xml\n"
+
+
+@router.get("/sitemap.xml")
+def sitemap(request: Request):
+    situs = alamat_situs(request)
+    halaman = [
+        ("/", "daily", "1.0"),
+        ("/catalog", "daily", "0.9"),
+        ("/predict", "weekly", "0.9"),
+        ("/contact", "monthly", "0.6"),
+    ]
+    urls = "".join(
+        f"<url><loc>{situs}{jalur}</loc><changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
+        for jalur, freq, prio in halaman
+    )
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    return Response(content=xml, media_type="application/xml")

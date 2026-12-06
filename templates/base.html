@@ -2,12 +2,27 @@
 <!doctype html>
 <html lang="id">
 <head>
+  <meta name="google-site-verification" content="0claFWwhjgH9Ys6HYA_UrKY-RKOrlECxBLtBqVIbYFQ" />
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block judul %}Anitopia{% endblock %}</title>
   {% set deskripsi = "Katalog dan rekomendasi anime dari data MyAnimeList. Pilih anime favorit, genre, dan suasana cerita, lalu dapatkan 5 rekomendasi." %}
   {% set situs = alamat_situs(request) %}
   <meta name="description" content="{{ deskripsi }}">
+  <meta name="google-site-verification" content="0claFWwhjgH9Ys6HYA_UrKY-RKOrlECxBLtBqVIbYFQ">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{{ situs }}{{ request.url.path }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Anitopia",
+    "alternateName": "Anitopia アニトピア",
+    "url": "{{ situs }}/",
+    "description": "{{ deskripsi }}",
+    "inLanguage": "id"
+  }
+  </script>
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#11131c" media="(prefers-color-scheme: dark)">
