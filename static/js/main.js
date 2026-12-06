@@ -1,4 +1,4 @@
-// Dipakai semua halaman: format angka, kartu poster, menu ponsel, dan modal detail anime.
+// Dipakai semua halaman: switch tema Dark/Light, progress scroll, 3D tilt kartu, menu ponsel, dan modal detail.
 const A = (window.Anitopia = {});
 
 A.esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -14,22 +14,96 @@ A.titik = (era) => (era ? `<span class="titik" data-era="${A.esc(era)}" aria-hid
 A.poster = (url) =>
   `<span class="poster">${url ? `<img src="${A.esc(url)}" alt="" width="225" height="320" loading="lazy" onerror="this.remove()">` : ""}</span>`;
 A.kartu = (a, ekor = "") => `
-  <button class="kartu" type="button" data-id="${a.id}">
+  <button class="kartu kartu--3d" type="button" data-id="${a.id}">
     ${A.poster(a.poster)}
     <span class="kartu__judul">${A.esc(a.judul_en || a.judul)}</span>
     <span class="kartu__meta">${A.titik(a.era)}<span>${a.tahun ?? ""}</span><span>${A.esc(a.tipe ?? "")}</span>${
       ekor || (a.skor ? `<span class="skor" title="Skor MyAnimeList">${A.desimal(a.skor)}</span>` : "")
     }</span>
   </button>`;
-// Kerangka kartu selama data dimuat. aria-hidden: pembaca layar cukup mendengar teks status.
 A.kerangka = (n) =>
   `<div class="kartu kartu--kerangka" aria-hidden="true"><span class="poster"></span><span class="kerangka-baris"></span><span class="kerangka-baris"></span></div>`.repeat(n);
 
-// ---------------------------------------------------------------- muncul saat digulir
-// [data-muncul] muncul sendiri; anak dari [data-muncul-anak] muncul bergantian.
-// Kelas .gerak di <html> (dipasang di base.html) yang menentukan animasinya aktif atau tidak.
-const gerak = document.documentElement.classList.contains("gerak");
+// ---------------------------------------------------------------- switch tema Terang / Gelap di navbar
+const tombolTema = document.getElementById("tombol-tema");
+const labelTema = document.getElementById("label-tema");
 
+A.temaAktif = () => {
+  const tersimpan = document.documentElement.dataset.tema;
+  if (tersimpan === "dark" || tersimpan === "light") return tersimpan;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+};
+
+function perbaruiTombolTema() {
+  const gelap = A.temaAktif() === "dark";
+  if (labelTema) labelTema.textContent = gelap ? "Terang" : "Gelap";
+  if (tombolTema) {
+    tombolTema.setAttribute("aria-pressed", String(gelap));
+    tombolTema.setAttribute("title", gelap ? "Pindah ke mode Terang" : "Pindah ke mode Gelap");
+  }
+  const metaWarna = document.querySelector('meta[name="theme-color"]:not([media])') || document.querySelector('meta[name="theme-color"]');
+  if (metaWarna) metaWarna.setAttribute("content", gelap ? "#11131c" : "#f3f5f9");
+}
+perbaruiTombolTema();
+
+tombolTema?.addEventListener("click", () => {
+  const baru = A.temaAktif() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.tema = baru;
+  try {
+    localStorage.setItem("anitopia_tema", baru);
+  } catch {}
+  perbaruiTombolTema();
+  window.dispatchEvent(new CustomEvent("anitopia:tema", { detail: { tema: baru } }));
+});
+
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (!document.documentElement.dataset.tema) {
+    perbaruiTombolTema();
+    window.dispatchEvent(new CustomEvent("anitopia:tema", { detail: { tema: A.temaAktif() } }));
+  }
+});
+
+// ---------------------------------------------------------------- progress bar gulir di navbar
+const barGulir = document.getElementById("bar-gulir");
+if (barGulir) {
+  let antreBar = false;
+  const updateBar = () => {
+    const maks = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    barGulir.style.setProperty("--progres", Math.min(window.scrollY / maks, 1).toFixed(4));
+    antreBar = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!antreBar) {
+      antreBar = true;
+      requestAnimationFrame(updateBar);
+    }
+  }, { passive: true });
+  updateBar();
+}
+
+// ---------------------------------------------------------------- efek 3D tilt halus pada poster (desktop pointer)
+const gerak = document.documentElement.classList.contains("gerak");
+if (gerak && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.addEventListener("pointermove", (e) => {
+    const kartu = e.target.closest(".kartu--3d, .kartu-tren");
+    if (!kartu) return;
+    const poster = kartu.querySelector(".poster");
+    if (!poster) return;
+    const r = poster.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    poster.style.transform = `perspective(700px) rotateX(${(-py * 8).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-4px) scale(1.02)`;
+  }, { passive: true });
+
+  document.addEventListener("pointerout", (e) => {
+    const kartu = e.target.closest(".kartu--3d, .kartu-tren");
+    if (!kartu || kartu.contains(e.relatedTarget)) return;
+    const poster = kartu.querySelector(".poster");
+    if (poster) poster.style.transform = "";
+  });
+}
+
+// ---------------------------------------------------------------- muncul saat digulir
 function hitungNaik(el) {
   const target = Number(el.dataset.hitung);
   const desimal = Number(el.dataset.desimal || 0);
@@ -47,13 +121,13 @@ const pengamatMuncul = gerak
   ? new IntersectionObserver(
       (entri) => {
         entri.filter((e) => e.isIntersecting).forEach((e, urutan) => {
-          e.target.style.setProperty("--i", Math.min(urutan, 8)); // yang masuk bersamaan, muncul bergantian
+          e.target.style.setProperty("--i", Math.min(urutan, 8));
           e.target.classList.add("tampak");
           e.target.querySelectorAll("[data-hitung]").forEach(hitungNaik);
           pengamatMuncul.unobserve(e.target);
         });
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
     )
   : null;
 
@@ -76,6 +150,12 @@ tombolMenu?.addEventListener("click", () => {
   const buka = navigasi.classList.toggle("buka");
   tombolMenu.setAttribute("aria-expanded", String(buka));
 });
+document.addEventListener("click", (e) => {
+  if (navigasi?.classList.contains("buka") && !e.target.closest(".atas")) {
+    navigasi.classList.remove("buka");
+    tombolMenu?.setAttribute("aria-expanded", "false");
+  }
+});
 
 // ---------------------------------------------------------------- modal detail
 const dialog = document.getElementById("detail");
@@ -88,6 +168,11 @@ function fakta(label, isi) {
 function renderDetail(a) {
   const musim = a.musim ? ` ${a.musim[0].toUpperCase()}${a.musim.slice(1)}` : "";
   const mirip = a.mirip.map((m) => A.kartu(m, `<span class="skor">Cocok ${m.cocok}%</span>`)).join("");
+  const resmi = (a.streaming_resmi || []).length
+    ? `<div class="tonton-resmi"><span>Tersedia resmi di</span>${a.streaming_resmi
+        .map(([nama, url]) => `<a href="${A.esc(url)}" target="_blank" rel="noopener">${A.esc(nama)}</a>`)
+        .join("")}</div>`
+    : "";
   return `
     <div class="modal__isi">
       ${A.poster(a.poster)}
@@ -110,7 +195,8 @@ function renderDetail(a) {
           <p>${A.esc(a.sinopsis || "Sinopsis belum tersedia")}</p>
           <p class="keterangan" style="margin-top: 8px">Sinopsis dari MyAnimeList, berbahasa Inggris</p>
         </div>
-        <p class="tonton"><span>Cari tontonan</span>${a.tonton
+        ${resmi}
+        <p class="tonton"><span>Tonton legal di</span>${a.tonton
           .map(([nama, url]) => `<a class="tautan" href="${A.esc(url)}" target="_blank" rel="noopener">${nama}</a>`)
           .join("")}</p>
       </div>
@@ -119,7 +205,7 @@ function renderDetail(a) {
 }
 
 async function bukaDetail(id) {
-  isiDialog.innerHTML = `<p class="modal__memuat">Memuat detail</p>`;
+  isiDialog.innerHTML = `<p class="modal__memuat">Memuat detail anime &amp; tautan streaming...</p>`;
   if (!dialog.open) dialog.showModal();
   try {
     const r = await fetch(`/api/anime/${id}`);
@@ -132,6 +218,7 @@ async function bukaDetail(id) {
 }
 
 document.addEventListener("click", (e) => {
+  if (e.target.closest("a[href]")) return;
   const pemicu = e.target.closest("[data-id]");
   if (pemicu) {
     e.preventDefault();
@@ -140,5 +227,5 @@ document.addEventListener("click", (e) => {
 });
 dialog.querySelector("[data-tutup]").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) dialog.close(); // klik di luar kotak
+  if (e.target === dialog) dialog.close();
 });

@@ -1,6 +1,6 @@
 {
-  "baris_sumber": 24905,
-  "jumlah_anime": 3581,
+  "baris_sumber": 25370,
+  "jumlah_anime": 4122,
   "jumlah_kolom_asli": 24,
   "kolom_dipakai": [
     "judul",
@@ -20,20 +20,20 @@
   ],
   "rentang_tahun": [
     1990,
-    2024
+    2027
   ],
-  "punya_skor": 3538,
-  "skor_rata": 7.26,
+  "punya_skor": 4068,
+  "skor_rata": 7.27,
   "per_era": {
-    "1990s": 168,
+    "1990s": 167,
     "2000s": 825,
-    "2010s": 1927,
-    "2020s": 661
+    "2010s": 1926,
+    "2020s": 1204
   },
   "per_tahun": {
     "1990": 6,
     "1991": 9,
-    "1992": 11,
+    "1992": 10,
     "1993": 18,
     "1994": 19,
     "1995": 18,
@@ -60,53 +60,57 @@
     "2016": 232,
     "2017": 210,
     "2018": 233,
-    "2019": 187,
+    "2019": 186,
     "2020": 164,
     "2021": 193,
     "2022": 173,
-    "2023": 126,
-    "2024": 5
+    "2023": 124,
+    "2024": 174,
+    "2025": 162,
+    "2026": 198,
+    "2027": 16
   },
   "genre_teratas": {
-    "Action": 1446,
-    "Comedy": 1397,
-    "Fantasy": 1091,
-    "Romance": 851,
-    "Drama": 817,
-    "Adventure": 706,
-    "Sci-Fi": 662,
-    "Supernatural": 522,
-    "Ecchi": 375,
-    "Mystery": 353,
-    "Slice of Life": 270,
-    "Sports": 166
+    "Action": 1697,
+    "Comedy": 1631,
+    "Fantasy": 1353,
+    "Romance": 1039,
+    "Drama": 1006,
+    "Adventure": 886,
+    "Sci-Fi": 725,
+    "Supernatural": 609,
+    "Ecchi": 412,
+    "Mystery": 406,
+    "Slice of Life": 389,
+    "Sports": 186
   },
   "studio_teratas": {
     "J.C.Staff": 169,
     "Madhouse": 151,
-    "Production I.G": 145,
-    "A-1 Pictures": 134,
+    "Production I.G": 150,
+    "A-1 Pictures": 143,
+    "Sunrise": 127,
+    "Toei Animation": 127,
     "Studio Deen": 125,
-    "Toei Animation": 124,
-    "Sunrise": 121,
-    "Bones": 96
+    "TMS Entertainment": 99
   },
   "tipe": {
-    "TV": 2425,
-    "Movie": 558,
-    "OVA": 404,
-    "ONA": 194
+    "TV": 2844,
+    "Movie": 598,
+    "OVA": 407,
+    "ONA": 273
   },
   "distribusi_skor": {
-    "5.0-5.5": 52,
-    "5.5-6.0": 105,
-    "6.0-6.5": 305,
-    "6.5-7.0": 666,
-    "7.0-7.5": 1090,
-    "7.5-8.0": 799,
-    "8.0-8.5": 400,
-    "8.5-9.0": 110,
-    "9.0-9.5": 11
+    "5.0-5.5": 60,
+    "5.5-6.0": 123,
+    "6.0-6.5": 357,
+    "6.5-7.0": 771,
+    "7.0-7.5": 1205,
+    "7.5-8.0": 901,
+    "8.0-8.5": 491,
+    "8.5-9.0": 147,
+    "9.0-9.5": 13
   },
-  "sumber": "MyAnimeList, lewat Kaggle Anime Dataset 2023 (dbdmobile) dan Jikan API"
+  "diperbarui": "2026-12-06",
+  "sumber": "MyAnimeList (Kaggle Dataset + Jikan API otomatis s/d 2027)"
 }

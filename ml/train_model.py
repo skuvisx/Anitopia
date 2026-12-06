@@ -67,7 +67,9 @@ def muat_dataset():
     df["musim"] = df["Premiered"].str.extract(r"^(spring|summer|fall|winter)", expand=False)
 
     dewasa = df["Genres"].str.contains("Hentai|Erotica", na=False) | df["Rating"].str.startswith("Rx", na=False)
-    df = df[~dewasa & df["Type"].isin(TIPE) & (df["tahun"] >= 1990) & (df["anggota"] >= MIN_ANGGOTA)]
+    # Anime rilis 2024 ke atas cukup 5.000 anggota/popularitas agar rilisan terbaru (termasuk 2025-2026) terindeks lengkap
+    ambang_anggota = np.where(df["tahun"] >= 2024, 5_000, MIN_ANGGOTA)
+    df = df[~dewasa & df["Type"].isin(TIPE) & (df["tahun"] >= 1990) & (df["anggota"] >= ambang_anggota)]
 
     pisah = lambda s: [x.strip() for x in str(s).split(",") if x.strip() and s == s]  # noqa: E731
     df = df.assign(
@@ -369,7 +371,8 @@ def statistik(df, mentah):
         "studio_teratas": hitung(df["studio"].explode(), 8),
         "tipe": hitung(df["Type"]),
         "distribusi_skor": {f"{a:.1f}-{a + 0.5:.1f}": int(n) for a, n in zip(tepi[:-1], hist)},
-        "sumber": "MyAnimeList, lewat Kaggle Anime Dataset 2023 (dbdmobile) dan Jikan API",
+        "diperbarui": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "sumber": f"MyAnimeList (Kaggle Dataset + Jikan API otomatis s/d {int(df['tahun'].max())})",
     }
 
 

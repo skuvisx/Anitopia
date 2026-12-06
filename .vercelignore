@@ -1,6 +1,7 @@
 # Tidak dibutuhkan server, jadi tidak ikut di-upload ke Vercel (bundle lebih kecil)
 venv/
 .venv/
+.github/
 data/anime_dataset.csv
 ml/
 tests/

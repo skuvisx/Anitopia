@@ -1,104 +1,104 @@
 {
-  "dibuat": "2026-12-05T13:49:54+00:00",
+  "dibuat": "2026-12-06T20:29:35+00:00",
   "split": {
-    "latih": 2864,
-    "uji": 717,
+    "latih": 3297,
+    "uji": 825,
     "random_state": 42
   },
   "rekomendasi": {
-    "precision_at_5": 0.2597,
-    "hit_rate_at_5": 0.6681,
-    "rata_kemiripan_cosine": 0.1735,
-    "keragaman_ild": 0.896,
+    "precision_at_5": 0.2596,
+    "hit_rate_at_5": 0.6764,
+    "rata_kemiripan_cosine": 0.1747,
+    "keragaman_ild": 0.897,
     "lambda_mmr": 0.7,
     "tanpa_mmr": {
-      "precision_at_5": 0.2795,
-      "hit_rate_at_5": 0.6667,
-      "keragaman_ild": 0.8743
+      "precision_at_5": 0.2766,
+      "hit_rate_at_5": 0.6679,
+      "keragaman_ild": 0.8746
     },
     "baseline_acak": {
-      "precision_at_5": 0.1079,
-      "hit_rate_at_5": 0.3919
+      "precision_at_5": 0.1018,
+      "hit_rate_at_5": 0.3927
     },
     "baseline_populer": {
-      "precision_at_5": 0.1266,
-      "hit_rate_at_5": 0.3975
+      "precision_at_5": 0.1088,
+      "hit_rate_at_5": 0.3564
     },
     "ambang_jaccard": 0.5,
     "k": 5,
-    "jumlah_kueri_uji": 717
+    "jumlah_kueri_uji": 825
   },
   "prediksi_skor": {
     "baseline": "ridge",
     "utama": "random_forest",
     "terpilih": "random_forest",
-    "data_latih": 2830,
-    "data_uji": 708,
-    "skor_rata_uji": 7.272,
+    "data_latih": 3254,
+    "data_uji": 814,
+    "skor_rata_uji": 7.305,
     "hasil": {
       "ridge": {
-        "mae": 0.3495,
-        "rmse": 0.4921,
-        "r2": 0.5556,
-        "akurasi_tier": 0.7288,
-        "detik_latih": 0.86
+        "mae": 0.3684,
+        "rmse": 0.5033,
+        "r2": 0.5328,
+        "akurasi_tier": 0.6794,
+        "detik_latih": 1.25
       },
       "random_forest": {
-        "mae": 0.3414,
-        "rmse": 0.4757,
-        "r2": 0.5847,
-        "akurasi_tier": 0.7246,
-        "detik_latih": 3.9
+        "mae": 0.3621,
+        "rmse": 0.4922,
+        "r2": 0.5532,
+        "akurasi_tier": 0.6769,
+        "detik_latih": 2.01
       }
     },
     "fitur_penting": [
       {
         "nama": "Jumlah favorit (log)",
-        "nilai": 0.4074
+        "nilai": 0.4045
       },
       {
         "nama": "Jumlah episode (log)",
-        "nilai": 0.0745
-      },
-      {
-        "nama": "Topik teks 7",
-        "nilai": 0.0397,
-        "kata": [
-          "genre comedy",
-          "genre sports",
-          "genre drama",
-          "genre ecchi",
-          "school",
-          "genre scifi"
-        ]
+        "nilai": 0.0935
       },
       {
         "nama": "Jumlah anggota (log)",
         "nilai": 0.0383
       },
       {
-        "nama": "Tahun rilis",
-        "nilai": 0.0302
-      },
-      {
         "nama": "Topik teks 10",
-        "nilai": 0.0287,
+        "nilai": 0.0274,
         "kata": [
           "genre ecchi",
-          "genre mystery",
-          "genre action",
-          "genre comedy",
           "genre adventure",
-          "genre sliceoflife"
+          "genre comedy",
+          "genre sliceoflife",
+          "genre drama",
+          "genre mystery"
         ]
       },
       {
+        "nama": "Topik teks 7",
+        "nilai": 0.0266,
+        "kata": [
+          "genre sports",
+          "genre comedy",
+          "genre sliceoflife",
+          "genre drama",
+          "school",
+          "genre scifi"
+        ]
+      },
+      {
+        "nama": "Tahun rilis",
+        "nilai": 0.0264
+      },
+      {
         "nama": "Topik teks 1",
-        "nilai": 0.0257,
+        "nilai": 0.026,
         "kata": [
           "genre action",
-          "genre comedy",
           "genre fantasy",
+          "genre comedy",
           "genre adventure",
           "genre romance",
           "genre drama"
@@ -106,7 +106,7 @@
       },
       {
         "nama": "Topik teks 13",
-        "nilai": 0.0244,
+        "nilai": 0.0249,
         "kata": [
           "genre mystery",
           "genre sports",

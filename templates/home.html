@@ -6,14 +6,60 @@
 {% set rek = metrik.rekomendasi %}
 {% set ps = metrik.prediksi_skor %}
 
-<section class="hero">
+{# Intro utama di tengah atas tepat di bawah bar menu #}
+<section class="intro-utama" data-seksi="intro">
+  <div class="wadah intro-utama__isi masuk">
+    <p class="intro-utama__label">
+      <span class="intro-utama__dot" aria-hidden="true"></span>
+      <span>AI ANIME RECOMMENDER</span>
+      <span class="intro-utama__jp" lang="ja">アニトピア</span>
+    </p>
+    <h1 class="intro-utama__judul">Anitopia</h1>
+    <p class="intro-utama__sub">
+      Platform rekomendasi anime berbasis AI dari {{ stat.jumlah_anime|angka }} judul MyAnimeList — pilih anime favorit, genre, atau suasana cerita, lalu langsung tonton lewat tautan streaming legalnya.
+    </p>
+    <div class="intro-utama__aksi">
+      <a class="tombol tombol--utama tombol--gerak" href="/predict">Cari Rekomendasi AI</a>
+      <a class="tombol tombol--kedua tombol--gerak" href="/catalog">Jelajahi Katalog</a>
+    </div>
+  </div>
+</section>
+
+{# Palet anime trending hari ini (scroll kiri-kanan gaya platform streaming + link streaming legal) #}
+<section class="panggung-tren" id="bagian-trending" data-seksi="trending" aria-labelledby="judul-trending">
+  <div class="wadah">
+    <div class="panggung-tren__kepala" data-muncul>
+      <div>
+        <div class="panggung-tren__judul-baris">
+          <h2 class="judul-bagian" id="judul-trending">Trending hari ini</h2>
+          <span class="sumber-data" id="sumber-trending">Memuat tren terbaru</span>
+        </div>
+        <p class="pengantar">Anime yang sedang ramai ditonton &amp; tayang musim ini (termasuk rilisan terbaru dan seri populer seperti One Piece). Geser kiri–kanan, klik poster untuk detail AI &amp; link streaming legal.</p>
+      </div>
+      <div class="panggung-tren__kontrol">
+        <button class="tombol-geser" type="button" id="tren-kiri" aria-label="Geser trending ke kiri">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="tombol-geser" type="button" id="tren-kanan" aria-label="Geser trending ke kanan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <a class="tombol tombol--kedua tombol--kecil" href="/catalog?tab=trending">Semua tren &rarr;</a>
+      </div>
+    </div>
+    <div class="rel rel--panggung" id="trending" data-muncul-anak aria-busy="true"></div>
+  </div>
+</section>
+
+{# Hero interaktif dengan dinding poster 3D parallax #}
+<section class="hero" data-seksi="hero">
   <div class="wadah hero__isi">
     <div class="hero__teks masuk">
-      <h1 class="judul-besar">Mau nonton anime apa malam ini?</h1>
-      <p class="pengantar">Anitopia memilih 5 anime dari {{ stat.jumlah_anime|angka }} judul MyAnimeList, berdasarkan anime favoritmu, genre, dan suasana cerita yang kamu cari. Setiap hasil tersimpan, jadi bisa dibuka lagi nanti.</p>
+      <p class="hero__tag">Rekomendasi Personal · TF-IDF + MMR</p>
+      <h2 class="judul-besar">Mau nonton anime apa malam ini?</h2>
+      <p class="pengantar">Anitopia memilih 5 anime paling cocok dari {{ stat.jumlah_anime|angka }} judul MyAnimeList berdasarkan anime favoritmu, genre, dan suasana cerita. Setiap hasil tersimpan di database, jadi bisa dibuka lagi kapan saja.</p>
       <div class="hero__aksi">
-        <a class="tombol tombol--utama" href="/predict">Cari rekomendasi</a>
-        <a class="tombol tombol--kedua" href="/catalog">Jelajahi katalog</a>
+        <a class="tombol tombol--utama tombol--gerak" href="/predict">Mulai rekomendasi</a>
+        <a class="tombol tombol--kedua tombol--gerak" href="/catalog">Filter katalog</a>
       </div>
     </div>
     <div class="dinding masuk masuk-2" aria-label="Anime dengan anggota terbanyak di katalog">
@@ -21,8 +67,7 @@
       {% set k = loop.index %}
       <div class="dinding__kolom">
         {% for a in kolom %}
-        <button class="kartu" type="button" data-id="{{ a.id }}" aria-label="{{ a.judul_en or a.judul }}">
-          {# poster teratas kolom 1 dan 2 paling dulu terlihat, jadi diminta lebih dulu (maksimal 2 gambar) #}
+        <button class="kartu kartu--3d" type="button" data-id="{{ a.id }}" aria-label="{{ a.judul_en or a.judul }}">
           <span class="poster"><img src="{{ a.poster }}" alt="" width="225" height="320"{% if loop.first and k <= 2 %} fetchpriority="high"{% endif %} onerror="this.remove()"></span>
         </button>
         {% endfor %}
@@ -32,7 +77,7 @@
   </div>
 </section>
 
-<section class="bagian" aria-labelledby="judul-era">
+<section class="bagian" data-seksi="era" aria-labelledby="judul-era">
   <div class="wadah">
     <header class="bagian__kepala" data-muncul>
       <h2 class="judul-bagian" id="judul-era">Populer pada masanya</h2>
@@ -69,40 +114,29 @@
   </div>
 </section>
 
-<section class="bagian" aria-labelledby="judul-trending">
-  <div class="wadah">
-    <header class="bagian__kepala" data-muncul>
-      <h2 class="judul-bagian" id="judul-trending">Trending hari ini</h2>
-      <p class="pengantar">Anime yang sedang tayang dengan peringkat tertinggi di MyAnimeList, diambil langsung dari Jikan API.</p>
-      <span class="sumber-data" id="sumber-trending">Memuat data</span>
-    </header>
-    <div class="rel" id="trending" data-muncul-anak aria-busy="true"></div>
-  </div>
-</section>
-
-<section class="bagian" aria-labelledby="judul-tujuan">
+<section class="bagian" data-seksi="tujuan" aria-labelledby="judul-tujuan">
   <div class="wadah tujuan">
     <div>
       <h2 class="judul-bagian" id="judul-tujuan" data-muncul>Kenapa Anitopia dibuat</h2>
       <div class="prosa" style="margin-top: 20px" data-muncul>
-        <p>Dataset MyAnimeList yang kami pakai berisi {{ stat.baris_sumber|angka }} judul sampai 2023, dan setiap musim ada judul baru. Memilih tontonan dari daftar sepanjang itu melelahkan, dan skor rata-rata saja tidak menjawab apakah sebuah anime cocok dengan selera kita.</p>
-        <p>Anitopia membantu penonton menemukan tontonan berikutnya lewat dua jalan: menjelajah katalog yang bisa disaring, atau meminta rekomendasi dari model AI yang membandingkan genre, studio, dan sinopsis.</p>
+        <p>Dataset MyAnimeList yang kami olah berisi {{ stat.baris_sumber|angka }} judul hingga {{ stat.rentang_tahun[1] }}, dan setiap musim selalu ada anime baru yang tayang di berbagai platform streaming. Memilih tontonan dari daftar sepanjang itu melelahkan, dan skor rata-rata saja tidak menjawab apakah sebuah anime cocok dengan selera kita.</p>
+        <p>Anitopia membantu penonton menemukan tontonan berikutnya lewat dua jalan: menjelajah katalog &amp; tren musiman yang terus diperbarui, atau meminta rekomendasi dari model AI yang membandingkan genre, studio, dan sinopsis lalu langsung mengarahkan ke tautan streaming legal.</p>
       </div>
     </div>
     <ul class="daftar-fitur" data-muncul-anak>
       <li><a href="/catalog">Katalog</a>Saring berdasarkan genre, tahun, dan era, lalu urutkan menurut skor, jumlah favorit, atau jumlah anggota</li>
-      <li><a href="/predict">Rekomendasi</a>Masukkan anime favorit, genre, dan kata kunci suasana. Model memberi 5 judul beserta alasannya</li>
-      <li><a href="/predict#riwayat">Riwayat</a>Setiap hasil rekomendasi tersimpan di PostgreSQL, bisa dibuka lagi atau dihapus</li>
-      <li><a href="/catalog?tab=trending">Trending hari ini</a>Anime yang sedang tayang, diambil langsung dari Jikan API</li>
+      <li><a href="/predict">Rekomendasi AI</a>Masukkan anime favorit, genre, dan kata kunci suasana. Model memberi 5 judul beserta alasan &amp; link streaming legal</li>
+      <li><a href="/predict#riwayat">Riwayat PostgreSQL</a>Setiap hasil rekomendasi tersimpan otomatis di PostgreSQL (Supabase), bisa dibuka lagi atau dihapus</li>
+      <li><a href="/catalog?tab=trending">Trending &amp; Auto-Update Musiman</a>Anime yang sedang tayang dan populer hari ini diambil live dari Jikan API setiap musim</li>
     </ul>
   </div>
 </section>
 
-<section class="bagian" aria-labelledby="judul-dataset">
+<section class="bagian" data-seksi="dataset" aria-labelledby="judul-dataset">
   <div class="wadah">
     <header class="bagian__kepala" data-muncul>
       <h2 class="judul-bagian" id="judul-dataset">Dataset</h2>
-      <p class="pengantar">Kaggle Anime Dataset 2023 (dbdmobile), hasil pengambilan data MyAnimeList lewat Jikan API. Dari {{ stat.baris_sumber|angka }} baris dan {{ stat.jumlah_kolom_asli }} kolom, {{ stat.jumlah_anime|angka }} anime lolos penyaringan.</p>
+      <p class="pengantar">{{ stat.sumber }}. Dari {{ stat.baris_sumber|angka }} baris dan {{ stat.jumlah_kolom_asli }} kolom, {{ stat.jumlah_anime|angka }} anime lolos penyaringan dan siap direkomendasikan.</p>
     </header>
 
     <dl class="angka" data-muncul>
@@ -115,7 +149,7 @@
     <div class="dua-kolom" data-muncul-anak>
       <figure class="panel">
         <figcaption class="panel__judul">Jumlah anime per tahun rilis</figcaption>
-        <p class="keterangan">Warna batang mengikuti jalur era. Tahun 2024 hanya berisi anime yang sudah diumumkan saat data diambil.</p>
+        <p class="keterangan">Warna batang mengikuti jalur era ({{ stat.rentang_tahun[0] }}–{{ stat.rentang_tahun[1] }}). Dataset diperbarui berkala mengikuti musim terbaru lewat pipeline Jikan API.</p>
         <div class="grafik"><canvas id="grafik-tahun" role="img" aria-label="Grafik batang jumlah anime per tahun dari {{ stat.rentang_tahun[0] }} sampai {{ stat.rentang_tahun[1] }}"></canvas></div>
         <div class="legenda">
           {% for e in ERA %}<span>{{ titik(e) }}{{ e }}: {{ stat.per_era[e]|angka }}</span>{% endfor %}
@@ -139,7 +173,7 @@
         <ul class="prapros">
           <li>Hapus duplikat anime_id dan ubah nilai "UNKNOWN" menjadi kosong</li>
           <li>Buang konten dewasa: genre Hentai dan Erotica, rating Rx</li>
-          <li>Ambil tipe TV, Movie, ONA, OVA yang rilis tahun 1990 ke atas dan punya minimal 25.000 anggota</li>
+          <li>Ambil tipe TV, Movie, ONA, OVA yang rilis tahun 1990 ke atas (ambang anggota adaptif untuk rilisan terbaru)</li>
           <li>Ekstrak tahun dan musim dari kolom Premiered dan Aired, lalu kelompokkan ke empat era</li>
           <li>Bersihkan sinopsis dari tag HTML dan catatan sumber MyAnimeList</li>
           <li>Gabungkan fitur teks: genre 3 kali, studio 2 kali, sinopsis 1 kali</li>
@@ -155,7 +189,7 @@
   </div>
 </section>
 
-<section class="bagian" aria-labelledby="judul-model">
+<section class="bagian" data-seksi="model" aria-labelledby="judul-model">
   <div class="wadah">
     <header class="bagian__kepala" data-muncul>
       <h2 class="judul-bagian" id="judul-model">Cara kerja model AI</h2>

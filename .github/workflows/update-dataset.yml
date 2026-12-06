@@ -1,0 +1,39 @@
+name: Auto-Update Dataset Anime & Retrain AI
+
+on:
+  schedule:
+    # Berjalan otomatis setiap hari Minggu pukul 09.00 WIB (02.00 UTC)
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-dataset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install ML dependencies
+        run: pip install -r requirements-ml.txt
+
+      - name: Fetch dataset terbaru (2024–musim berjalan) via Jikan API
+        run: python ml/fetch_dataset.py --cepat
+
+      - name: Latih ulang model AI & ekspor ke numpy joblib
+        run: python ml/train_model.py
+
+      - name: Commit & push pembaruan (memicu auto-deploy Vercel)
+        run: |
+          git config user.name "anitopia-bot"
+          git config user.email "anitopia-bot@users.noreply.github.com"
+          git add data/anime_dataset.csv data/katalog.json models/recommender.joblib models/score_predictor.joblib models/metrics.json models/dataset_stats.json
+          git diff --cached --quiet || (git commit -m "chore(data): auto-update dataset & model AI musiman" && git push)

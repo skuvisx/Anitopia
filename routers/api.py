@@ -28,7 +28,11 @@ def detail_anime(anime_id: int):
 @router.get("/trending")
 def trending():
     data, sumber = katalog.trending()
-    return {"sumber": sumber, "data": [ai.ringkas(a) for a in data]}
+    return {
+        "sumber": sumber,
+        "musim": katalog.musim_aktif(),
+        "data": [ai.ringkas(a) | {"tonton": katalog.tautan_tonton(a)} for a in data],
+    }
 
 
 @router.get("/health")

@@ -1,40 +1,72 @@
-// Home: trending live, papan stasiun era yang berganti saat digulir, dan grafik anime per tahun.
-const { kartu, kerangka, amati } = window.Anitopia;
+// Home: carousel trending live ala streaming + tombol geser kiri-kanan, hero 3D parallax, stasiun era, dan Chart.js responsif tema.
+const { esc, desimal, titik, poster, kerangka, amati } = window.Anitopia;
 const hemat = !document.documentElement.classList.contains("gerak");
 
-// ---------------------------------------------------------------- hero ikut bergerak saat digulir
+// ---------------------------------------------------------------- hero ikut bergerak 3D saat digulir
 const hero = document.querySelector(".hero");
-if (!hemat) {
+if (hero && !hemat) {
   let antre = false;
+  const hitungGulirHero = () => {
+    const r = hero.getBoundingClientRect();
+    const p = Math.min(Math.max((window.innerHeight - r.top) / (window.innerHeight + r.height), 0), 1);
+    // Fokus efek parallax saat hero melintasi layar (0 -> 1)
+    hero.style.setProperty("--gulir", Math.max(0, (p - 0.35) / 0.65).toFixed(3));
+    antre = false;
+  };
   addEventListener("scroll", () => {
     if (antre) return;
     antre = true;
-    requestAnimationFrame(() => {
-      hero.style.setProperty("--gulir", Math.min(scrollY / hero.offsetHeight, 1).toFixed(3));
-      antre = false;
-    });
+    requestAnimationFrame(hitungGulirHero);
   }, { passive: true });
+  hitungGulirHero();
 }
 
-// ---------------------------------------------------------------- trending hari ini
+// ---------------------------------------------------------------- carousel trending hari ini (gaya platform streaming)
+function kartuTren(a, indeks) {
+  const tautanCepat = (a.tonton || []).slice(0, 3)
+    .map(([nama, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" title="Cari di ${esc(nama)}">${esc(nama)}</a>`)
+    .join("");
+  return `
+    <article class="kartu-tren">
+      <button class="kartu-tren__pemicu" type="button" data-id="${a.id}">
+        <span class="poster">
+          <span class="kartu-tren__peringkat${indeks < 3 ? " kartu-tren__peringkat--atas" : ""}">#${indeks + 1}</span>
+          ${a.skor ? `<span class="kartu-tren__skor">★ ${desimal(a.skor)}</span>` : ""}
+          ${a.poster ? `<img src="${esc(a.poster)}" alt="" width="225" height="320" loading="${indeks < 5 ? "eager" : "lazy"}" onerror="this.remove()">` : ""}
+        </span>
+        <span class="kartu__judul">${esc(a.judul_en || a.judul)}</span>
+        <span class="kartu__meta">${titik(a.era)}<span>${a.tahun ?? "Ongoing"}</span><span>${esc(a.tipe ?? "")}</span></span>
+      </button>
+      ${tautanCepat ? `<div class="kartu-tren__tonton" aria-label="Tautan streaming legal">${tautanCepat}</div>` : ""}
+    </article>`;
+}
+
+const wadahTren = document.getElementById("trending");
+document.getElementById("tren-kiri")?.addEventListener("click", () => {
+  wadahTren?.scrollBy({ left: -Math.min(wadahTren.clientWidth * 0.8, 660), behavior: "smooth" });
+});
+document.getElementById("tren-kanan")?.addEventListener("click", () => {
+  wadahTren?.scrollBy({ left: Math.min(wadahTren.clientWidth * 0.8, 660), behavior: "smooth" });
+});
+
 (async () => {
-  const wadah = document.getElementById("trending");
   const sumber = document.getElementById("sumber-trending");
-  wadah.innerHTML = kerangka(8);
+  if (!wadahTren) return;
+  wadahTren.innerHTML = kerangka(8);
   try {
     const r = await fetch("/api/trending");
-    const { sumber: asal, data } = await r.json();
-    wadah.innerHTML = data.map((a) => kartu(a)).join("");
-    amati(wadah);
+    const { sumber: asal, musim, data } = await r.json();
+    wadahTren.innerHTML = data.map((a, i) => kartuTren(a, i)).join("");
+    amati(wadahTren);
     sumber.dataset.sumber = asal;
     sumber.textContent = asal === "live"
-      ? "Live dari Jikan API, diperbarui tiap 30 menit"
-      : "Jikan API sedang tidak terjangkau, menampilkan anime terbaru di dataset";
+      ? `Live ${musim ? `· ${musim} ` : ""}via Jikan API (auto-update tiap 30 menit)`
+      : "Mode cadangan: menampilkan anime terbaru terpopuler di katalog";
   } catch {
-    wadah.innerHTML = `<p class="rel__kosong">Trending tidak bisa dimuat. Muat ulang halaman untuk mencoba lagi.</p>`;
-    sumber.textContent = "Gagal memuat";
+    wadahTren.innerHTML = `<p class="rel__kosong">Trending tidak bisa dimuat. Muat ulang halaman untuk mencoba lagi.</p>`;
+    if (sumber) sumber.textContent = "Gagal memuat";
   }
-  wadah.removeAttribute("aria-busy");
+  wadahTren.removeAttribute("aria-busy");
 })();
 
 // ---------------------------------------------------------------- papan stasiun era
@@ -61,16 +93,16 @@ function pindah(i) {
   }, hemat ? 0 : 160);
 }
 
-// Stasiun aktif = bagian yang sedang melewati garis 40% dari atas layar
 const pengamat = new IntersectionObserver(
   (entri) => entri.forEach((e) => e.isIntersecting && pindah(stasiun.indexOf(e.target))),
   { rootMargin: "-40% 0px -59% 0px" },
 );
 stasiun.forEach((s) => pengamat.observe(s));
 
-// ---------------------------------------------------------------- grafik anime per tahun
-// Grafik baru dibuat saat terlihat, supaya animasi batangnya tumbuh di depan mata
+// ---------------------------------------------------------------- grafik anime per tahun (auto-update saat ganti tema!)
 const kanvas = document.getElementById("grafik-tahun");
+let grafikTahun = null;
+
 addEventListener("load", () => {
   if (!kanvas || !window.Chart) return;
   if (hemat) return buatGrafik();
@@ -79,7 +111,7 @@ addEventListener("load", () => {
       tunggu.disconnect();
       buatGrafik();
     }
-  }, { threshold: 0.3 });
+  }, { threshold: 0.25 });
   tunggu.observe(kanvas);
 });
 
@@ -92,27 +124,37 @@ function buatGrafik() {
 
   Chart.defaults.font.family = warna("--huruf");
   Chart.defaults.color = warna("--tinta-3");
-  new Chart(kanvas, {
+  grafikTahun = new Chart(kanvas, {
     type: "bar",
     data: {
       labels: tahun,
-      datasets: [{ data: Object.values(data), backgroundColor: tahun.map(warnaEra), borderRadius: 2, maxBarThickness: 18 }],
+      datasets: [{ data: Object.values(data), backgroundColor: tahun.map(warnaEra), borderRadius: 3, maxBarThickness: 18 }],
     },
     options: {
       maintainAspectRatio: false,
       animation: hemat ? false : {
         duration: 700,
         easing: "easeOutCubic",
-        delay: (c) => (c.type === "data" && c.mode === "default" ? c.dataIndex * 22 : 0),
+        delay: (c) => (c.type === "data" && c.mode === "default" ? c.dataIndex * 20 : 0),
       },
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: { title: (i) => `Tahun ${i[0].label}`, label: (i) => `${i.parsed.y} anime` } },
       },
       scales: {
-        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 12, font: { size: 12 } } },
-        y: { beginAtZero: true, border: { display: false }, grid: { color: warna("--garis") }, ticks: { font: { size: 12 } } },
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 12, font: { size: 12 }, color: warna("--tinta-3") } },
+        y: { beginAtZero: true, border: { display: false }, grid: { color: warna("--garis") }, ticks: { font: { size: 12 }, color: warna("--tinta-3") } },
       },
     },
   });
 }
+
+window.addEventListener("anitopia:tema", () => {
+  if (!grafikTahun) return;
+  const gaya = getComputedStyle(document.documentElement);
+  const warna = (v) => gaya.getPropertyValue(v).trim();
+  grafikTahun.options.scales.x.ticks.color = warna("--tinta-3");
+  grafikTahun.options.scales.y.ticks.color = warna("--tinta-3");
+  grafikTahun.options.scales.y.grid.color = warna("--garis");
+  grafikTahun.update("none");
+});
