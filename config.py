@@ -37,7 +37,7 @@ ANGGOTA = [
         ],
         "github": "ToxicChinese",
         "email": "",
-        "instagram": "",
+        "instagram": "txc.17",
     },
     {
         "username": "skuvis",
@@ -52,6 +52,6 @@ ANGGOTA = [
         ],
         "github": "skuvisx",
         "email": "",
-        "instagram": "",
+        "instagram": "skuvis_",
     },
 ]
