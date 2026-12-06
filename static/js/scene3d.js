@@ -102,7 +102,8 @@
   });
   const kristal = new THREE.Mesh(new THREE.OctahedronGeometry(2.3, 0), matKristal);
   grup.add(kristal);
-  grup.position.set(isMobile() ? 2.5 : 6.2, 0.8, -5);
+  grup.position.set(isMobile() ? 2.2 : 6.2, 0.8, isMobile() ? -7.5 : -5);
+  grup.scale.setScalar(isMobile() ? 0.68 : 1);
   scene.add(grup);
 
   // Sinkronisasi warna 3D dengan mode Terang / Gelap
@@ -143,7 +144,9 @@
   );
   window.addEventListener("resize", () => {
     setUkuran();
-    grup.position.x = isMobile() ? 2.5 : 6.2;
+    grup.position.x = isMobile() ? 2.2 : 6.2;
+    grup.position.z = isMobile() ? -7.5 : -5;
+    grup.scale.setScalar(isMobile() ? 0.68 : 1);
   });
 
   let rafId = 0;
