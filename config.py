@@ -48,7 +48,7 @@ ANGGOTA = [
             "Skema PostgreSQL dan file schema.sql",
             "Database lokal di pgAdmin dan ekspor file .sql",
             "Database Supabase dan deploy ke Vercel",
-            "Berbagi link uji lewat bagikan.bat",
+            "Peremajaan UI/UX, fitur tema, responsif mobile, dan optimasi SEO",
         ],
         "github": "skuvisx",
         "email": "",
