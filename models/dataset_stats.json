@@ -1,6 +1,6 @@
 {
-  "baris_sumber": 25383,
-  "jumlah_anime": 4124,
+  "baris_sumber": 25393,
+  "jumlah_anime": 4128,
   "jumlah_kolom_asli": 24,
   "kolom_dipakai": [
     "judul",
@@ -22,13 +22,13 @@
     1990,
     2027
   ],
-  "punya_skor": 4069,
+  "punya_skor": 4070,
   "skor_rata": 7.27,
   "per_era": {
     "1990s": 167,
     "2000s": 825,
     "2010s": 1926,
-    "2020s": 1206
+    "2020s": 1210
   },
   "per_tahun": {
     "1990": 6,
@@ -68,21 +68,21 @@
     "2024": 174,
     "2025": 162,
     "2026": 199,
-    "2027": 17
+    "2027": 21
   },
   "genre_teratas": {
-    "Action": 1699,
+    "Action": 1703,
     "Comedy": 1631,
-    "Fantasy": 1354,
+    "Fantasy": 1356,
     "Romance": 1039,
-    "Drama": 1007,
-    "Adventure": 886,
+    "Drama": 1009,
+    "Adventure": 887,
     "Sci-Fi": 725,
-    "Supernatural": 610,
+    "Supernatural": 613,
     "Ecchi": 412,
     "Mystery": 406,
     "Slice of Life": 389,
-    "Sports": 186
+    "Sports": 187
   },
   "studio_teratas": {
     "J.C.Staff": 169,
@@ -95,7 +95,7 @@
     "TMS Entertainment": 99
   },
   "tipe": {
-    "TV": 2845,
+    "TV": 2849,
     "Movie": 598,
     "OVA": 407,
     "ONA": 274
@@ -103,14 +103,14 @@
   "distribusi_skor": {
     "5.0-5.5": 61,
     "5.5-6.0": 122,
-    "6.0-6.5": 357,
+    "6.0-6.5": 356,
     "6.5-7.0": 771,
-    "7.0-7.5": 1204,
+    "7.0-7.5": 1205,
     "7.5-8.0": 903,
-    "8.0-8.5": 491,
-    "8.5-9.0": 147,
+    "8.0-8.5": 493,
+    "8.5-9.0": 146,
     "9.0-9.5": 13
   },
-  "diperbarui": "2026-12-13",
+  "diperbarui": "2026-12-20",
   "sumber": "MyAnimeList (Kaggle Dataset + Jikan API otomatis s/d 2027)"
 }
